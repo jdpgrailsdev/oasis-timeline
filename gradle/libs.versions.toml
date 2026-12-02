@@ -27,7 +27,7 @@ spotbugs = "4.10.5"
 spring-ai-starter-mcp-server-webmvc = "2.0.1"
 spring-cloud-starter-contract-stub-runner = "4.3.4"
 spring-data-redis = "4.1.0"
-spring-security-test = "7.1.2"
+spring-security-test = "7.2.0"
 twitter-api-java-sdk = "2.0.3"
 
 [libraries]
@@ -76,6 +76,6 @@ kotlin-plugin-spring = { id = "org.jetbrains.kotlin.plugin.spring", version.ref 
 node-gradle = { id = "com.github.node-gradle.node", version = "7.1.0" }
 spotbugs-gradle = { id = "com.github.spotbugs", version = "6.5.13" }
 spotless = { id = "com.diffplug.spotless", version = "8.11.0" }
-spring-boot = { id = "org.springframework.boot", version = "4.1.2" }
+spring-boot = { id = "org.springframework.boot", version = "4.2.0" }
 spring-dependency-management = { id = "io.spring.dependency-management", version = "1.1.7" }
 versions-gradle = { id = "com.github.ben-manes.versions", version = "0.51.0" }
