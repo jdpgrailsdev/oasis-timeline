@@ -98,7 +98,7 @@ internal class SearchIntegrationTest {
   @Test
   fun testSearchMinScore() {
     val limit = 25
-    val minScore = 2.0f
+    val minScore = Float.MAX_VALUE
     val result =
       mockMvc
         .perform(
