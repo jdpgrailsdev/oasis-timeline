@@ -22,6 +22,7 @@ package com.jdpgrailsdev.oasis.timeline.util
 import com.jdpgrailsdev.oasis.timeline.exception.SecurityException
 import org.springframework.beans.factory.InitializingBean
 import java.nio.charset.Charset
+import java.security.GeneralSecurityException
 import java.security.SecureRandom
 import java.util.Base64
 import javax.crypto.Cipher
@@ -63,7 +64,7 @@ class EncryptionUtils(
       cipher.init(Cipher.ENCRYPT_MODE, keySpec, GCMParameterSpec(GCM_TAG_BITS, nonce))
       val encrypted = cipher.doFinal(value.toByteArray(Charsets.UTF_8))
       return GCM_PREFIX + Base64.getEncoder().encodeToString(nonce + encrypted)
-    } catch (e: Exception) {
+    } catch (e: GeneralSecurityException) {
       throw SecurityException("Unable to encrypt value", e)
     }
   }
@@ -97,7 +98,9 @@ class EncryptionUtils(
         cipher.init(Cipher.DECRYPT_MODE, keySpec)
         String(cipher.doFinal(Base64.getDecoder().decode(value)), Charset.defaultCharset())
       }
-    } catch (e: Exception) {
+    } catch (e: GeneralSecurityException) {
+      throw SecurityException("Unable to decrypt value", e)
+    } catch (e: IllegalArgumentException) {
       throw SecurityException("Unable to decrypt value", e)
     }
   }
