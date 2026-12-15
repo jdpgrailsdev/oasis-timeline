@@ -88,15 +88,20 @@ object BlueSkyUtils {
     resolvers: Map<BlueSkyFacetType, (mention: String) -> String?>,
   ): List<BlueSkyFacet> =
     matches
-      .map { m ->
+      .mapNotNull { m ->
         val value = m.value
-        val index = text.indexOf(value)
-        val facetValue = value.replace(value.first().toString(), "")
+        val index = text.substring(0, m.range.first).toByteArray(Charsets.UTF_8).size
+        val facetValue = value.drop(1)
         val facetFeature =
           createFacetFeature(type = type, value = facetValue, resolvers = resolvers)
+            ?: return@mapNotNull null
         BlueSkyFacet(
-          index = BlueSkyFacetIndex(byteStart = index, byteEnd = (value.length + index)),
-          features = if (facetFeature != null) listOf(facetFeature) else emptyList(),
+          index =
+            BlueSkyFacetIndex(
+              byteStart = index,
+              byteEnd = index + value.toByteArray(Charsets.UTF_8).size,
+            ),
+          features = listOf(facetFeature),
         )
       }.toList()
 
