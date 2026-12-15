@@ -49,6 +49,8 @@ class OAuth2Controller(
   private val twitterApiUtils: TwitterApiUtils,
   private val twitterOAuth2Service: TwitterOAuth20Service,
 ) {
+  private val random = SecureRandom()
+
   /**
    * Generates the OAuth2 authorization URL and redirects the caller to it.
    *
@@ -56,7 +58,7 @@ class OAuth2Controller(
    */
   @GetMapping("authorize")
   fun authorize(request: HttpServletRequest): ResponseEntity<Unit> {
-    val stateBytes = ByteArray(32).also { SecureRandom().nextBytes(it) }
+    val stateBytes = ByteArray(32).also(random::nextBytes)
     val state = Base64.getUrlEncoder().withoutPadding().encodeToString(stateBytes)
     request.session.setAttribute(OAUTH2_STATE_SESSION_ATTRIBUTE, state)
     val authorizationUrl = twitterOAuth2Service.getAuthorizationUrl(pkce, state)
