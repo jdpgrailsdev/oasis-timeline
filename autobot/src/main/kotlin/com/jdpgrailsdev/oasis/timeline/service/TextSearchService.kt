@@ -32,7 +32,7 @@ import org.apache.lucene.document.TextField
 import org.apache.lucene.index.DirectoryReader
 import org.apache.lucene.index.IndexWriter
 import org.apache.lucene.index.IndexWriterConfig
-import org.apache.lucene.queryparser.classic.QueryParser
+import org.apache.lucene.queryparser.classic.MultiFieldQueryParser
 import org.apache.lucene.search.IndexSearcher
 import org.apache.lucene.store.Directory
 import kotlin.text.toInt
@@ -79,8 +79,6 @@ class LuceneTextSearchService(
   private val directory: Directory,
   private val timelineDataLoader: TimelineDataLoader,
 ) : TextSearchService {
-  private val parser = QueryParser(DESCRIPTION_SEARCH_FIELD_NAME, analyzer)
-
   override fun populateIndex() {
     IndexWriter(directory, IndexWriterConfig(analyzer)).use { writer ->
       timelineDataLoader.getTimelineData().forEachIndexed { index, event ->
@@ -99,7 +97,11 @@ class LuceneTextSearchService(
       "Searching for query '$query' with minimum score $minScore, offset $offset and limit $limit..."
     }
     return DirectoryReader.open(directory).use { indexReader ->
-      val query = parser.parse(query)
+      val query =
+        MultiFieldQueryParser(
+          arrayOf(DESCRIPTION_SEARCH_FIELD_NAME, TITLE_SEARCH_FIELD_NAME),
+          analyzer,
+        ).parse(query)
       val searcher = IndexSearcher(indexReader)
 
       // Find all hits so that we can paginate the results
