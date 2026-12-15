@@ -22,22 +22,30 @@ package com.jdpgrailsdev.oasis.timeline.util
 import com.jdpgrailsdev.oasis.timeline.exception.SecurityException
 import org.springframework.beans.factory.InitializingBean
 import java.nio.charset.Charset
+import java.security.SecureRandom
 import java.util.Base64
 import javax.crypto.Cipher
+import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
+
+private const val GCM_TRANSFORMATION = "AES/GCM/NoPadding"
+private const val GCM_PREFIX = "gcm1:"
+private const val GCM_NONCE_SIZE = 12
+private const val GCM_TAG_BITS = 128
 
 /** Collection of utility methods that support the encryption and decryption of string values. */
 class EncryptionUtils(
   private val key: String,
   private val transformation: String,
 ) : InitializingBean {
-  private lateinit var cipher: Cipher
   private lateinit var keySpec: SecretKeySpec
+  private val random = SecureRandom()
 
   @Throws(Exception::class)
   override fun afterPropertiesSet() {
-    keySpec = SecretKeySpec(key.toByteArray(Charset.defaultCharset()), transformation)
-    cipher = Cipher.getInstance(transformation)
+    keySpec = SecretKeySpec(key.toByteArray(Charset.defaultCharset()), "AES")
+    Cipher.getInstance(transformation)
+    Cipher.getInstance(GCM_TRANSFORMATION)
   }
 
   /**
@@ -50,11 +58,12 @@ class EncryptionUtils(
   @Throws(SecurityException::class)
   fun encrypt(value: String): String {
     try {
-      cipher.init(Cipher.ENCRYPT_MODE, keySpec)
-      return Base64
-        .getEncoder()
-        .encodeToString(cipher.doFinal(value.toByteArray(Charset.defaultCharset())))
-    } catch (e: Throwable) {
+      val nonce = ByteArray(GCM_NONCE_SIZE).also(random::nextBytes)
+      val cipher = Cipher.getInstance(GCM_TRANSFORMATION)
+      cipher.init(Cipher.ENCRYPT_MODE, keySpec, GCMParameterSpec(GCM_TAG_BITS, nonce))
+      val encrypted = cipher.doFinal(value.toByteArray(Charsets.UTF_8))
+      return GCM_PREFIX + Base64.getEncoder().encodeToString(nonce + encrypted)
+    } catch (e: Exception) {
       throw SecurityException("Unable to encrypt value", e)
     }
   }
@@ -69,9 +78,26 @@ class EncryptionUtils(
   @Throws(SecurityException::class)
   fun decrypt(value: String?): String {
     try {
-      cipher.init(Cipher.DECRYPT_MODE, keySpec)
-      return String(cipher.doFinal(Base64.getDecoder().decode(value)), Charset.defaultCharset())
-    } catch (e: Throwable) {
+      requireNotNull(value)
+      return if (value.startsWith(GCM_PREFIX)) {
+        val encoded = Base64.getDecoder().decode(value.removePrefix(GCM_PREFIX))
+        require(encoded.size >= GCM_NONCE_SIZE + GCM_TAG_BITS / 8)
+        val cipher = Cipher.getInstance(GCM_TRANSFORMATION)
+        cipher.init(
+          Cipher.DECRYPT_MODE,
+          keySpec,
+          GCMParameterSpec(GCM_TAG_BITS, encoded, 0, GCM_NONCE_SIZE),
+        )
+        String(
+          cipher.doFinal(encoded, GCM_NONCE_SIZE, encoded.size - GCM_NONCE_SIZE),
+          Charsets.UTF_8,
+        )
+      } else {
+        val cipher = Cipher.getInstance(transformation)
+        cipher.init(Cipher.DECRYPT_MODE, keySpec)
+        String(cipher.doFinal(Base64.getDecoder().decode(value)), Charset.defaultCharset())
+      }
+    } catch (e: Exception) {
       throw SecurityException("Unable to decrypt value", e)
     }
   }

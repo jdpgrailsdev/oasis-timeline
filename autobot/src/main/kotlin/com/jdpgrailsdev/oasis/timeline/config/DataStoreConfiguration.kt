@@ -48,7 +48,7 @@ class DataStoreConfiguration {
    * Encryption utility that provides methods for encrypting/decrypting a value.
    *
    * @param key The encryption key.
-   * @param transformation The encryption transformation
+   * @param transformation The legacy encryption transformation used to read existing values.
    * @return The [EncryptionUtils] bean.
    */
   @Bean
