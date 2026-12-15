@@ -28,6 +28,7 @@ import com.twitter.clientlib.api.TwitterApi
 import com.twitter.clientlib.auth.TwitterOAuth20Service
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.slot
 import io.mockk.verify
 import jakarta.servlet.ServletContext
 import jakarta.servlet.http.HttpServletRequest
@@ -43,6 +44,7 @@ import java.io.IOException
 private const val ACCESS_TOKEN: String = "access"
 private const val AUTHORIZATION_CODE: String = "code"
 private const val REFRESH_TOKEN: String = "refresh"
+private const val TEST_STATE: String = "test-state"
 
 internal class OAuth2ControllerTest {
   @Test
@@ -52,19 +54,29 @@ internal class OAuth2ControllerTest {
 
     val twitterApiUtils: TwitterApiUtils = mockk {}
 
+    val state = slot<String>()
     val twitterOAuth20Service: TwitterOAuth20Service =
       mockk {
-        every { getAuthorizationUrl(pkce, SECRET_STATE) } returns authorizationUrl
+        every { getAuthorizationUrl(pkce, capture(state)) } returns authorizationUrl
       }
     val controller = OAuth2Controller(pkce, twitterApiUtils, twitterOAuth20Service)
+    val request = MockHttpServletRequest()
 
-    val response = controller.authorize()
+    val response = controller.authorize(request)
     Assertions.assertEquals(HttpStatus.FOUND.value(), response.statusCode.value())
+    Assertions.assertEquals(
+      state.captured,
+      request.session.getAttribute(OAUTH2_STATE_SESSION_ATTRIBUTE),
+    )
+    Assertions.assertTrue(state.captured.length >= 40)
     Assertions.assertEquals(
       authorizationUrl,
       response.headers.get(HttpHeaders.LOCATION)?.first(),
       "Response headers must contain redirect url",
     )
+    val firstState = state.captured
+    controller.authorize(request)
+    Assertions.assertNotEquals(firstState, state.captured)
   }
 
   @Test
@@ -74,6 +86,8 @@ internal class OAuth2ControllerTest {
       MockMvcRequestBuilders
         .get("/oauth2/authorize")
         .param(AUTHORIZATION_CODE_PARAMETER_NAME, code)
+        .param("state", TEST_STATE)
+        .sessionAttr(OAUTH2_STATE_SESSION_ATTRIBUTE, TEST_STATE)
         .buildRequest(mockk<ServletContext>(relaxed = true))
     val oAuth2AccessToken: OAuth2AccessToken =
       mockk {
@@ -93,6 +107,10 @@ internal class OAuth2ControllerTest {
 
     val response = controller.authorizationCallback(request)
     Assertions.assertEquals(HttpStatus.OK.value(), response.statusCode.value())
+    Assertions.assertEquals(
+      HttpStatus.BAD_REQUEST,
+      controller.authorizationCallback(request).statusCode,
+    )
     verify(exactly = 1) { twitterApiUtils.updateAccessTokens(oAuth2AccessToken) }
   }
 
@@ -103,6 +121,8 @@ internal class OAuth2ControllerTest {
       MockMvcRequestBuilders
         .get("/oauth2/authorize")
         .param(AUTHORIZATION_CODE_PARAMETER_NAME, code)
+        .param("state", TEST_STATE)
+        .sessionAttr(OAUTH2_STATE_SESSION_ATTRIBUTE, TEST_STATE)
         .buildRequest(mockk<ServletContext>(relaxed = true))
     val oAuth2AccessToken: OAuth2AccessToken =
       mockk {
@@ -133,6 +153,8 @@ internal class OAuth2ControllerTest {
       MockMvcRequestBuilders
         .get("/oauth2/authorize")
         .param(AUTHORIZATION_CODE_PARAMETER_NAME, code)
+        .param("state", TEST_STATE)
+        .sessionAttr(OAUTH2_STATE_SESSION_ATTRIBUTE, TEST_STATE)
         .buildRequest(mockk<ServletContext>(relaxed = true))
     val oAuth2AccessToken: OAuth2AccessToken =
       mockk {
@@ -157,7 +179,11 @@ internal class OAuth2ControllerTest {
 
   @Test
   fun testAuthorizationCallbackMissingParameter() {
-    val request: HttpServletRequest = MockHttpServletRequest()
+    val request =
+      MockHttpServletRequest().apply {
+        addParameter("state", TEST_STATE)
+        session.setAttribute(OAUTH2_STATE_SESSION_ATTRIBUTE, TEST_STATE)
+      }
     val oAuth2AccessToken: OAuth2AccessToken =
       mockk {
         every { accessToken } returns ACCESS_TOKEN
@@ -185,6 +211,8 @@ internal class OAuth2ControllerTest {
       MockMvcRequestBuilders
         .get("/oauth2/authorize")
         .param(AUTHORIZATION_CODE_PARAMETER_NAME, code)
+        .param("state", TEST_STATE)
+        .sessionAttr(OAUTH2_STATE_SESSION_ATTRIBUTE, TEST_STATE)
         .buildRequest(mockk<ServletContext>(relaxed = true))
     val pkce: PKCE = mockk()
     val twitterApiUtils: TwitterApiUtils = mockk()
@@ -199,6 +227,43 @@ internal class OAuth2ControllerTest {
       Assertions.assertEquals(HttpStatus.UNAUTHORIZED.value(), response.statusCode.value())
       verify(exactly = 0) { twitterApiUtils.updateAccessTokens(any()) }
     }
+  }
+
+  @Test
+  fun testAuthorizationCallbackRejectsInvalidAndReplayedState() {
+    val pkce: PKCE = mockk()
+    val twitterApiUtils: TwitterApiUtils = mockk()
+    val twitterOAuth20Service: TwitterOAuth20Service = mockk()
+    val controller = OAuth2Controller(pkce, twitterApiUtils, twitterOAuth20Service)
+    val request =
+      MockHttpServletRequest().apply {
+        addParameter(AUTHORIZATION_CODE_PARAMETER_NAME, AUTHORIZATION_CODE)
+        addParameter("state", "wrong")
+        session.setAttribute(OAUTH2_STATE_SESSION_ATTRIBUTE, TEST_STATE)
+      }
+
+    Assertions.assertEquals(
+      HttpStatus.BAD_REQUEST,
+      controller.authorizationCallback(request).statusCode,
+    )
+    request.setParameter("state", TEST_STATE)
+    Assertions.assertEquals(
+      HttpStatus.BAD_REQUEST,
+      controller.authorizationCallback(request).statusCode,
+    )
+    verify(exactly = 0) { twitterOAuth20Service.getAccessToken(pkce, AUTHORIZATION_CODE) }
+  }
+
+  @Test
+  fun testAuthorizationCallbackRejectsMissingStateAndSession() {
+    val controller = OAuth2Controller(mockk(), mockk(), mockk())
+    val request = MockHttpServletRequest()
+    request.addParameter(AUTHORIZATION_CODE_PARAMETER_NAME, AUTHORIZATION_CODE)
+
+    Assertions.assertEquals(
+      HttpStatus.BAD_REQUEST,
+      controller.authorizationCallback(request).statusCode,
+    )
   }
 
   @Test
