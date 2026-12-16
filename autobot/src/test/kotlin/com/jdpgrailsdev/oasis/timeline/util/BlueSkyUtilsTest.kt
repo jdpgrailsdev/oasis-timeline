@@ -123,14 +123,55 @@ internal class BlueSkyUtilsTest {
       val byteEnd = facet.index.byteEnd
 
       if (facet.features.filterIsInstance<BlueSkyMentionFacetFeature>().isNotEmpty()) {
-        assertEquals("@$mention", text.substring(byteStart, byteEnd))
+        assertEquals(
+          "@$mention",
+          String(text.toByteArray(Charsets.UTF_8), byteStart, byteEnd - byteStart, Charsets.UTF_8),
+        )
       }
 
       if (facet.features.filterIsInstance<BlueSkyTagFacetFeature>().isNotEmpty()) {
         val tag = (facet.features.first() as BlueSkyTagFacetFeature).tag
-        assertEquals("#$tag", text.substring(byteStart, byteEnd))
+        assertEquals(
+          "#$tag",
+          String(text.toByteArray(Charsets.UTF_8), byteStart, byteEnd - byteStart, Charsets.UTF_8),
+        )
       }
     }
+  }
+
+  @Test
+  fun testRepeatedFacetsUseUtf8ByteOffsets() {
+    val text = "🎸 café #oasis and #oasis with @example.com and @example.com"
+    val resolvers =
+      mapOf<BlueSkyFacetType, (String) -> String?>(BlueSkyFacetType.MENTION to { "did:plc:test" })
+
+    val facets = BlueSkyUtils.createRecord(text = text, resolvers = resolvers).facets
+    val bytes = text.toByteArray(Charsets.UTF_8)
+    val matches = facets.sortedBy { it.index.byteStart }
+
+    assertEquals(
+      listOf("#oasis", "#oasis", "@example.com", "@example.com"),
+      matches.map {
+        String(bytes, it.index.byteStart, it.index.byteEnd - it.index.byteStart, Charsets.UTF_8)
+      },
+    )
+    assertEquals(4, matches.map { it.index.byteStart }.distinct().size)
+  }
+
+  @Test
+  fun testUnresolvedMentionHasNoFacet() {
+    val resolvers =
+      mapOf<BlueSkyFacetType, (String) -> String?>(BlueSkyFacetType.MENTION to { null })
+    val record =
+      BlueSkyUtils.createRecord(text = "Hello @example.com #oasis", resolvers = resolvers)
+
+    assertEquals(1, record.facets.size)
+    assertTrue(
+      record.facets
+        .single()
+        .features
+        .single() is BlueSkyTagFacetFeature,
+    )
   }
 
   private fun getMentionFacetFeatures(facets: List<BlueSkyFacet>): List<BlueSkyMentionFacetFeature> =
