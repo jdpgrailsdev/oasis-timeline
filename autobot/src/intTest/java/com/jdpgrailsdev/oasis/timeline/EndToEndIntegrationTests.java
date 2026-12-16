@@ -33,6 +33,7 @@ import static com.jdpgrailsdev.oasis.timeline.client.BlueSkyClientKt.BLUE_SKY_GE
 import static com.jdpgrailsdev.oasis.timeline.util.TwitterApiUtilsKt.ACCESS_TOKEN_KEY;
 import static com.jdpgrailsdev.oasis.timeline.util.TwitterApiUtilsKt.REFRESH_TOKEN_KEY;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.startsWith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -89,11 +90,14 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.event.ContextRefreshedEvent;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.util.StringUtils;
+import org.springframework.web.util.UriComponentsBuilder;
 
 @ActiveProfiles("test")
 @SpringBootTest(classes = {IntegrationTestConfiguration.class})
@@ -667,7 +671,8 @@ class EndToEndIntegrationTests {
             header()
                 .string(
                     LOCATION,
-                    "https://twitter.com/i/oauth2/authorize?code_challenge=challenge&code_challenge_method=PLAIN&response_type=code&client_id=clientid&redirect_uri=http%3A%2F%2Flocalhost%3A8080%2Foauth2%2Fcallback&scope=offline.access%20tweet.read%20tweet.write%20users.read&state=state"));
+                    startsWith(
+                        "https://twitter.com/i/oauth2/authorize?code_challenge=challenge&code_challenge_method=PLAIN&response_type=code&client_id=clientid&redirect_uri=http%3A%2F%2Flocalhost%3A8080%2Foauth2%2Fcallback&scope=offline.access%20tweet.read%20tweet.write%20users.read&state=")));
   }
 
   @Test
@@ -681,9 +686,27 @@ class EndToEndIntegrationTests {
     stubFor(post(urlEqualTo(TWITTER_OAUTH2_TOKEN_URI)).willReturn(okJson(oauth2Response)));
     stubFor(post(urlEqualTo(TWITTER_OAUTH2_CALLBACK_URL)).willReturn(okJson(oauth2Response)));
 
+    final MvcResult authorization =
+        mockMvc
+            .perform(
+                get("/oauth2/authorize")
+                    .with(
+                        SecurityMockMvcRequestPostProcessors.user(AUTH_USERNAME)
+                            .password(AUTH_PASSWORD)))
+            .andExpect(status().is3xxRedirection())
+            .andReturn();
+    final String state =
+        UriComponentsBuilder.fromUriString(authorization.getResponse().getHeader(LOCATION))
+            .build()
+            .getQueryParams()
+            .getFirst("state");
+
     mockMvc
         .perform(
-            get("/oauth2/callback?code={code}", "code")
+            get("/oauth2/callback")
+                .param("code", "code")
+                .param("state", state)
+                .session((MockHttpSession) authorization.getRequest().getSession(false))
                 .with(
                     SecurityMockMvcRequestPostProcessors.user(AUTH_USERNAME)
                         .password(AUTH_PASSWORD)))

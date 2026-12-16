@@ -32,11 +32,13 @@ import org.springframework.stereotype.Controller
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import java.net.URI
+import java.security.SecureRandom
+import java.util.Base64
 
 private val logger = KotlinLogging.logger {}
 
 internal const val AUTHORIZATION_CODE_PARAMETER_NAME = "code"
-internal const val SECRET_STATE = "state"
+internal const val OAUTH2_STATE_SESSION_ATTRIBUTE = "twitter.oauth2.state"
 
 /** This [Controller] provides endpoints to assist in authorization via OAuth2. */
 @SuppressFBWarnings("EI_EXPOSE_REP2")
@@ -47,14 +49,19 @@ class OAuth2Controller(
   private val twitterApiUtils: TwitterApiUtils,
   private val twitterOAuth2Service: TwitterOAuth20Service,
 ) {
+  private val random = SecureRandom()
+
   /**
    * Generates the OAuth2 authorization URL and redirects the caller to it.
    *
    * @return A redirect to the OAuth2 authorization URL.
    */
   @GetMapping("authorize")
-  fun authorize(): ResponseEntity<Unit> {
-    val authorizationUrl = twitterOAuth2Service.getAuthorizationUrl(pkce, SECRET_STATE)
+  fun authorize(request: HttpServletRequest): ResponseEntity<Unit> {
+    val stateBytes = ByteArray(32).also(random::nextBytes)
+    val state = Base64.getUrlEncoder().withoutPadding().encodeToString(stateBytes)
+    request.session.setAttribute(OAUTH2_STATE_SESSION_ATTRIBUTE, state)
+    val authorizationUrl = twitterOAuth2Service.getAuthorizationUrl(pkce, state)
     return ResponseEntity.status(HttpStatus.FOUND).location(URI.create(authorizationUrl)).build()
   }
 
@@ -70,6 +77,20 @@ class OAuth2Controller(
   @GetMapping("callback")
   fun authorizationCallback(request: HttpServletRequest): ResponseEntity<String> {
     try {
+      val session = request.getSession(false)
+      val expectedState =
+        session?.let {
+          synchronized(it) {
+            val state = it.getAttribute(OAUTH2_STATE_SESSION_ATTRIBUTE) as? String
+            it.removeAttribute(OAUTH2_STATE_SESSION_ATTRIBUTE)
+            state
+          }
+        }
+      val actualState = request.getParameter("state")
+      if (expectedState == null || actualState != expectedState) {
+        logger.warn { "OAuth2 callback has missing or invalid state." }
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid authorization state.")
+      }
       val authorizationCode = request.getParameter(AUTHORIZATION_CODE_PARAMETER_NAME)
       if (!authorizationCode.isNullOrBlank()) {
         logger.info { "Generating access token from authorization code..." }
