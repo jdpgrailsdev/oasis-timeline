@@ -20,6 +20,14 @@ jobs:
           distribution: temurin
           cache: gradle
 
+      - name: Cache npm packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('web/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
+
       - name: Test
         run: ./gradlew clean check --stacktrace --no-daemon
      
@@ -36,6 +44,14 @@ jobs:
           java-version: 21
           distribution: temurin
           cache: gradle
+
+      - name: Cache npm packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('web/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
 
       - name: Build
         run: ./gradlew clean build --stacktrace -x check -x intTest -x npmTest -Dspotless.skip=true --no-daemon
@@ -70,6 +86,15 @@ jobs:
         with:      
           java-version: 21
           distribution: temurin
+          cache: gradle
+
+      - name: Cache npm packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('web/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
 
       - name: Setup SSH
         uses: webfactory/ssh-agent@v0.10.0

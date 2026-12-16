@@ -49,6 +49,8 @@ jobs:
       with:
         java-version: 21
         distribution: temurin
+        cache: gradle
+        cache-read-only: true
 
     # Autobuild attempts to build any compiled languages  (C/C++, C#, or Java).
     # If this step fails, then you should remove it and run the build manually (see below)
