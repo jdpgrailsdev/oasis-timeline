@@ -24,6 +24,12 @@ import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
+import java.nio.charset.Charset
+import java.util.Base64
+import java.util.concurrent.Callable
+import java.util.concurrent.Executors
+import javax.crypto.Cipher
+import javax.crypto.spec.SecretKeySpec
 
 private const val DEFAULT_TRANSFORM: String = "AES"
 
@@ -72,6 +78,60 @@ internal class EncryptionUtilsTest {
 
     Assertions.assertThrows<SecurityException>(SecurityException::class.java) {
       encryptionUtils.decrypt(encrypted)
+    }
+
+    @Test
+    fun testLegacyCiphertextRemainsReadable() {
+      val key = "1234567890123456"
+      val value = "legacy token"
+      val legacy = Cipher.getInstance(DEFAULT_TRANSFORM)
+      legacy.init(
+        Cipher.ENCRYPT_MODE,
+        SecretKeySpec(key.toByteArray(Charset.defaultCharset()), DEFAULT_TRANSFORM),
+      )
+      val encrypted =
+        Base64
+          .getEncoder()
+          .encodeToString(legacy.doFinal(value.toByteArray(Charset.defaultCharset())))
+      val encryptionUtils = EncryptionUtils(key, DEFAULT_TRANSFORM)
+      encryptionUtils.afterPropertiesSet()
+
+      Assertions.assertEquals(value, encryptionUtils.decrypt(encrypted))
+    }
+
+    @Test
+    fun testAuthenticatedEncryptionUsesUniqueNoncesAndRejectsTampering() {
+      val encryptionUtils = EncryptionUtils("1234567890123456", DEFAULT_TRANSFORM)
+      encryptionUtils.afterPropertiesSet()
+      val first = encryptionUtils.encrypt("token")
+      val second = encryptionUtils.encrypt("token")
+
+      Assertions.assertNotEquals(first, second)
+      val encrypted = Base64.getDecoder().decode(first.removePrefix("gcm1:"))
+      encrypted[encrypted.lastIndex] = (encrypted.last().toInt() xor 1).toByte()
+      val tampered = "gcm1:" + Base64.getEncoder().encodeToString(encrypted)
+      Assertions.assertThrows<SecurityException>(SecurityException::class.java) {
+        encryptionUtils.decrypt(tampered)
+      }
+    }
+
+    @Test
+    fun testConcurrentEncryptionAndDecryption() {
+      val encryptionUtils = EncryptionUtils("1234567890123456", DEFAULT_TRANSFORM)
+      encryptionUtils.afterPropertiesSet()
+      val executor = Executors.newFixedThreadPool(8)
+      try {
+        val tasks =
+          (1..200).map { index ->
+            Callable {
+              val value = "token-$index"
+              value == encryptionUtils.decrypt(encryptionUtils.encrypt(value))
+            }
+          }
+        Assertions.assertTrue(executor.invokeAll(tasks).all { it.get() })
+      } finally {
+        executor.shutdownNow()
+      }
     }
   }
 }
