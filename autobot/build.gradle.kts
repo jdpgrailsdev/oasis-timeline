@@ -58,6 +58,10 @@ java {
   targetCompatibility = javaVersion
 }
 
+kotlin {
+  jvmToolchain(javaVersion.majorVersion.toInt())
+}
+
 val agent: Configuration = configurations.register("agent").get()
 
 sourceSets {
