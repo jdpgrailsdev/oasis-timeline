@@ -5,7 +5,7 @@
 #### Heroku stack
 
 The deployment workflow sets the app's build stack to `heroku-26` before deploying and
-verifies the active and build stacks afterward. The application continues to use Java 21.
+verifies the active and build stacks afterward. The Heroku runtime uses Java 25.
 The stack change takes effect only after a successful deploy; if deployment fails, the
 requested build stack may remain pending. A failed verification can also mean the new
 release is already active. Inspect the stack and release history in either case:
