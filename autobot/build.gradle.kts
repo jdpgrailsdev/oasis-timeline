@@ -258,7 +258,7 @@ dependencies {
 
 heroku {
   appName = project.name
-  jdkVersion = JavaVersion.VERSION_25.majorVersion
+  jdkVersion = javaVersion.majorVersion
   isIncludeBuildDir = false
   includes =
     listOf(
