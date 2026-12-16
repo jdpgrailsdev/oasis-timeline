@@ -2,6 +2,30 @@
 
 ## Oasis Timeline Autobot
 
+#### Heroku stack
+
+The deployment workflow sets the app's build stack to `heroku-26` before deploying and
+verifies the active and build stacks afterward. The application continues to use Java 21.
+The stack change takes effect only after a successful deploy; if deployment fails, the
+requested build stack may remain pending. A failed verification can also mean the new
+release is already active. Inspect the stack and release history in either case:
+
+```sh
+heroku stack -a oasis-timeline-autobot
+heroku releases -a oasis-timeline-autobot
+```
+
+Before merging a stack change, test a separately configured staging app on the target
+stack with isolated credentials and scheduled publishing disabled. Verify startup,
+`/status/check`, logs, Redis connectivity and observability.
+
+If rollback is needed, stop automatic deployments, then follow Heroku's
+[stack rollback guidance](https://devcenter.heroku.com/articles/upgrading-to-the-latest-stack)
+to restore the previously recorded release. Revert the workflow's stack change before
+re-enabling CI so a later deployment does not select `heroku-26` again. Alternatively,
+set the previous stack with `heroku stack:set` and redeploy after reverting the workflow;
+changing the build stack alone does not move the running app.
+
 #### Restarting
 
 In the event that the running application needs to be restarted, use the following [Heroku CLI command](https://devcenter.heroku.com/articles/heroku-cli-commands):

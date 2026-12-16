@@ -81,9 +81,31 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
 
+      - name: Set Heroku build stack
+        env:
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+        run: |
+          curl --fail-with-body --silent --show-error \
+            --request PATCH https://api.heroku.com/apps/oasis-timeline-autobot \
+            --header "Authorization: Bearer ${HEROKU_API_KEY}" \
+            --header "Accept: application/vnd.heroku+json; version=3" \
+            --header "Content-Type: application/json" \
+            --data '{"build_stack":"heroku-26"}' \
+            | jq --exit-status '.build_stack.name == "heroku-26"'
+
       - name: Deploy
         env:
           HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
           NEW_RELIC_APPLICATION_ID: ${{ secrets.NEW_RELIC_APPLICATION_ID }}
           NEW_RELIC_REST_API_KEY: ${{ secrets.NEW_RELIC_REST_API_KEY }}
         run: ./gradlew build publish --stacktrace -x check -x intTest -x npmTest -Dspotless.skip=true -PnewRelicRestApiKey=${NEW_RELIC_REST_API_KEY} -PnewRelicApplicationId=${NEW_RELIC_APPLICATION_ID}
+
+      - name: Verify Heroku stack
+        env:
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+        run: |
+          curl --fail-with-body --silent --show-error \
+            https://api.heroku.com/apps/oasis-timeline-autobot \
+            --header "Authorization: Bearer ${HEROKU_API_KEY}" \
+            --header "Accept: application/vnd.heroku+json; version=3" \
+            | jq --exit-status '.stack.name == "heroku-26" and .build_stack.name == "heroku-26"'
