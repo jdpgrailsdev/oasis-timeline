@@ -98,6 +98,18 @@ internal class LuceneTextSearchServiceTest {
   }
 
   @Test
+  fun testSearchMatchesTitleWithoutDescriptionMatch() {
+    val timelineData = generateTimelineData()
+    every { timelineDataLoader.getTimelineData() } returns timelineData
+    service.populateIndex()
+
+    val result = service.search("verse", 0f)
+
+    assertEquals(timelineData.size, result.size)
+    assertEquals(timelineData.toSet(), result.map { it.timelineData }.toSet())
+  }
+
+  @Test
   fun testSearchHighMinimumScore() {
     val minimumScore = 100.0f
     val timelineData = generateTimelineData().subList(0, 1)
