@@ -69,8 +69,8 @@ spotless {
 }
 
 tasks.register<NpmTask>("install") {
-    description = "Installs npm"
-    npmCommand.set(listOf("install", "--force"))
+    description = "Installs npm dependencies from package-lock.json"
+    npmCommand.set(listOf("ci", "--legacy-peer-deps"))
 }
 
 tasks.register<NpmTask>("start") {
