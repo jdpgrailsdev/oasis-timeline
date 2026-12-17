@@ -170,6 +170,12 @@ spotless {
 
 // Project Dependencies
 dependencies {
+  constraints {
+    implementation(libs.guava) {
+      because("The Twitter SDK pulls in a Guava version affected by multiple vulnerabilities")
+    }
+  }
+
   listOf(libs.newrelic.agent).forEach { agentDep -> agent(agentDep) }
 
   listOf(libs.spotbugs).forEach { spotbugsDep -> spotbugs(spotbugsDep) }
