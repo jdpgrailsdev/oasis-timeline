@@ -23,6 +23,12 @@ fun String.runCommand(currentWorkingDir: File = file("./")): String {
 
 buildscript {
   dependencies {
+    constraints {
+      classpath(libs.freemarker) {
+        because("Kover's coverage reporter pulls in a version vulnerable to CVE-2026-84939")
+      }
+    }
+
     listOf(
         libs.okhttp3,
         libs.guava,
