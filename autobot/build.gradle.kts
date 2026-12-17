@@ -171,6 +171,12 @@ spotless {
 // Project Dependencies
 dependencies {
   constraints {
+    checkstyle(libs.guava) {
+      because("Checkstyle pulls in Guava affected by uncontrolled memory allocation")
+    }
+    checkstyle(libs.plexus.utils) {
+      because("Checkstyle pulls in Plexus Utils affected by directory traversal")
+    }
     implementation(libs.guava) {
       because("The Twitter SDK pulls in a Guava version affected by multiple vulnerabilities")
     }

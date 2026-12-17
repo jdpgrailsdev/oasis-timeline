@@ -5,6 +5,18 @@ import java.time.format.DateTimeFormatter
 val formatter: DateTimeFormatter = DateTimeFormatter.ofPattern("EEEE, MMMM dd, yyyy")
 val updatedAt: String = LocalDate.now().format(formatter)
 
+buildscript {
+    dependencies {
+        constraints {
+            listOf(libs.jackson.core, libs.jackson.databind).forEach {
+                classpath(it) {
+                    because("The Node Gradle plugin pulls in vulnerable Jackson versions")
+                }
+            }
+        }
+    }
+}
+
 plugins {
     alias(libs.plugins.spotless)
     alias(libs.plugins.node.gradle)
