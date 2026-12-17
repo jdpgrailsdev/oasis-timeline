@@ -8,7 +8,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.yaml.snakeyaml.Yaml
 
-val javaVersion = JavaVersion.VERSION_21
+val javaVersion = JavaVersion.VERSION_25
 
 fun String.runCommand(currentWorkingDir: File = file("./")): String {
   val process =
@@ -258,7 +258,7 @@ dependencies {
 
 heroku {
   appName = project.name
-  jdkVersion = JavaVersion.VERSION_25.majorVersion
+  jdkVersion = javaVersion.majorVersion
   isIncludeBuildDir = false
   includes =
     listOf(
@@ -353,7 +353,7 @@ tasks.register<Copy>("copyAgent") {
 
 tasks.register<com.bmuschko.gradle.docker.tasks.image.Dockerfile>("createDockerfile") {
   description = "Generates a Dockerfile for the project"
-  from("eclipse-temurin:21-alpine")
+  from("eclipse-temurin:25-alpine")
   copyFile("libs/newrelic-agent.jar", "/app/newrelic-agent.jar")
   copyFile("libs/${project.name}-${project.version}.jar", "/app/${project.name}.jar")
   exposePort(8081)
