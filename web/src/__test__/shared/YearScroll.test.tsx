@@ -23,6 +23,7 @@ import TimelineData from "../../data/timelineDataLoader";
 import timelineData from "../../data/timelineData.json";
 import additionalTimelineData from "../../data/additionalContextData.json";
 import {HashRouter} from "react-router";
+import { vi } from "vitest";
 import YearScroll from "../../shared/YearScroll";
 
 describe('year scroll component tests', () => {
@@ -63,7 +64,7 @@ describe('year scroll component tests', () => {
 
     test('test rendering the year scroll component', () => {
         const selectedYear = TimelineData.data[0].year;
-        const onChangeFn = jest.fn(year => {});
+        const onChangeFn = vi.fn(year => {});
 
         render(
             <HashRouter>
@@ -80,7 +81,7 @@ describe('year scroll component tests', () => {
     test('test clicking on previous year button', async () => {
         let result;
         const selectedYear = TimelineData.data[2].year;
-        const onChangeFn = jest.fn(year => result = year);
+        const onChangeFn = vi.fn(year => result = year);
         const user = userEvent.setup();
 
         render(
@@ -98,7 +99,7 @@ describe('year scroll component tests', () => {
     test('test clicking on previous year button rolls over to most recent year', async () => {
         let result;
         const selectedYear = TimelineData.data[0].year;
-        const onChangeFn = jest.fn(year => result = year);
+        const onChangeFn = vi.fn(year => result = year);
         const user = userEvent.setup();
 
         render(
@@ -116,7 +117,7 @@ describe('year scroll component tests', () => {
     test('test clicking on next year button', async () => {
         let result;
         const selectedYear = TimelineData.data[0].year;
-        const onChangeFn = jest.fn(year => result = year);
+        const onChangeFn = vi.fn(year => result = year);
         const user = userEvent.setup();
 
         render(
@@ -134,7 +135,7 @@ describe('year scroll component tests', () => {
     test('test clicking on next year button rolls over to the first year', async () => {
         let result;
         const selectedYear = TimelineData.data[2].year;
-        const onChangeFn = jest.fn(year => result = year);
+        const onChangeFn = vi.fn(year => result = year);
         const user = userEvent.setup();
 
         render(

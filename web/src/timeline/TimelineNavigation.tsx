@@ -21,7 +21,7 @@ import { HashLink as Link } from "react-router-hash-link";
 import MediaQuery from "react-responsive";
 import jump from 'jump.js';
 import inView from 'in-view';
-import TimelineData from '../data/timelineDataLoader.js';
+import TimelineData from '../data/timelineDataLoader';
 import YearScroll from '../shared/YearScroll';
 
 export default class TimelineNavigation extends React.Component<any, any> {

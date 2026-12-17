@@ -17,8 +17,8 @@
  * under the License.
  */
 import * as React from "react";
-import SourceUtils from '../util/sourceUtils.js';
-import TimelineData from '../data/timelineDataLoader.js';
+import SourceUtils from '../util/sourceUtils';
+import TimelineData from '../data/timelineDataLoader';
 
 export default class SourceList extends React.Component<any, any> {
 

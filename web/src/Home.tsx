@@ -18,7 +18,7 @@
  */
 import * as React from "react";
 import BackToTop from "./shared/BackToTop";
-import TimelineData from './data/timelineDataLoader.js';
+import TimelineData from './data/timelineDataLoader';
 import TodayInHistory from "./shared/TodayInHistory";
 import HeatMap from "./shared/HeatMap";
 import MediaQuery from "react-responsive";

@@ -22,7 +22,7 @@ import { CSSTransition, TransitionGroup } from "react-transition-group";
 import MediaQuery from "react-responsive";
 import BackToTop from "../shared/BackToTop";
 import TimelineEvents from "./TimelineEvents";
-import TimelineData from '../data/timelineDataLoader.js';
+import TimelineData from '../data/timelineDataLoader';
 import TimelineFilters from "./TimelineFilters";
 import TimelineFilterGroup from "./TimelineFilterGroup";
 import TimelineNavigation from "./TimelineNavigation";

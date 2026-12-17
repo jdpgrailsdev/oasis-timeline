@@ -77,35 +77,19 @@ tasks.register<NpmTask>("start") {
     description = "Starts the web application"
     npmCommand.set(listOf("run-script"))
     args.set(listOf("start"))
-    environment.set(mapOf("REACT_APP_UPDATED_AT" to updatedAt))
+    environment.set(mapOf("VITE_UPDATED_AT" to updatedAt))
 }
 
 tasks.register<NpmTask>("buildPackage") {
     description = "Builds the npm package"
     npmCommand.set(listOf("run-script"))
     args.set(listOf("build"))
-    environment.set(mapOf("REACT_APP_UPDATED_AT" to updatedAt))
-}
-
-tasks.register<DefaultTask>("editReactRouterHashLink") {
-    description = "Edits the reac-router-hash-link to work with the latest react-router package"
-    dependsOn("install")
-    // Hack to edit react-router-hash-link to work with latest react-router
-    val projectDir = project.layout.projectDirectory
-    doLast {
-        val file = file("$projectDir/node_modules/react-router-hash-link/dist/react-router-hash-link.cjs.development.js")
-        if (file.exists()) {
-            val contents = file.readText(Charsets.UTF_8)
-            file.writeText(contents.replace("var reactRouterDom = require('react-router-dom');", "var reactRouterDom = require('react-router');"))
-        }
-    }
+    environment.set(mapOf("VITE_UPDATED_AT" to updatedAt))
 }
 
 tasks.register<NpmTask>("npmTest") {
     description = "Runs the npm tests"
-    dependsOn("editReactRouterHashLink")
-    npmCommand.set(listOf("run-script"))
-    args.set(listOf("test", "--", "--watchAll=false"))
+    npmCommand.set(listOf("test"))
 }
 
 tasks.register<Delete>("delete") {
