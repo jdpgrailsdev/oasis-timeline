@@ -84,7 +84,7 @@
     "jest": "^29.7.0",
     "jest-environment-jsdom": "^29.7.0",
     "jest-fixed-jsdom": "^0.0.9",
-    "ts-jest": "^29.2.5",
+    "ts-jest": "^29.4.15",
     "util": "^0.12.5"
   }
 }
