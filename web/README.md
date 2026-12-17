@@ -19,7 +19,9 @@
 ### Local Execution
 
 ```sh
-> cd web; npm run-script start
+> cd web
+> npm ci
+> npm run start
 ```
 
 #### Docker

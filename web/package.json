@@ -70,9 +70,6 @@
   "overrides": {
     "websocket-driver": "0.8.3"
   },
-  "resolutions": {
-    "websocket-driver": "0.8.3"
-  },
   "devDependencies": {
     "@babel/preset-env": "^7.26.0",
     "@babel/preset-react": "^7.26.3",

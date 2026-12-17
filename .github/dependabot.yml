@@ -12,8 +12,8 @@ updates:
     open-pull-requests-limit: 0
   # Enable version updates for npm
   - package-ecosystem: "npm"
-    # Look for `package.json` and `lock` files in the `root` directory
-    directory: "/"
+    # Look for `package.json` and `package-lock.json` in the web directory
+    directory: "/web"
     # Check the npm registry for updates every day (weekdays)
     schedule:
       interval: "daily"
