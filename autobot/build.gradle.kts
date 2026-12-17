@@ -27,6 +27,11 @@ buildscript {
       classpath(libs.freemarker) {
         because("Kover's coverage reporter pulls in a version vulnerable to CVE-2026-84939")
       }
+      listOf(libs.jackson.core, libs.jackson.databind).forEach {
+        classpath(it) {
+          because("The Heroku deployment plugin pulls in vulnerable Jackson versions")
+        }
+      }
     }
 
     listOf(
