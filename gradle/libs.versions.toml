@@ -24,6 +24,7 @@ newrelic = "8.25.0"
 node = "24.6.0"
 npm = "11.6.2"
 okhttp3 = "5.4.0"
+plexus-utils = "3.6.1"
 scribejava-core = "8.3.3"
 snakeyaml = "2.6"
 spotbugs = "4.10.5"
@@ -58,6 +59,7 @@ mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 newrelic-api = { module = "com.newrelic.agent.java:newrelic-api", version.ref = "newrelic" }
 newrelic-agent = { module = "com.newrelic.agent.java:newrelic-agent", version.ref = "newrelic" }
 okhttp3 = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp3" }
+plexus-utils = { module = "org.codehaus.plexus:plexus-utils", version.ref = "plexus-utils" }
 scribe-java = { module = "com.github.scribejava:scribejava-core", version.ref = "scribejava-core" }
 snakeyaml = { module = "org.yaml:snakeyaml", version.ref = "snakeyaml" }
 spotbugs = { module =  "com.github.spotbugs:spotbugs", version.ref = "spotbugs" }
