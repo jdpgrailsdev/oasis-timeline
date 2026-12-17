@@ -16,7 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-import ResearchDataLoader from '../../data/researchDataLoader.js';
+import ResearchDataLoader from '../../data/researchDataLoader';
 import ResearchData from '../../data/researchData.json';
 import { fireEvent, render, screen } from "@testing-library/react";
 import '@testing-library/jest-dom';

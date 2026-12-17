@@ -18,8 +18,8 @@
  */
 import * as React from "react";
 import { TimelineEvent } from "react-event-timeline";
-import TimelineData from '../data/timelineDataLoader.js';
-import SourceUtils from '../util/sourceUtils.js';
+import TimelineData from '../data/timelineDataLoader';
+import SourceUtils from '../util/sourceUtils';
 import Modal from "../shared/Modal";
 
 export default class TimelineEvents extends React.Component<any, any> {

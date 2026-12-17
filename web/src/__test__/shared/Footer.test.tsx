@@ -19,25 +19,18 @@
 import React from "react";
 import { Context as ResponsiveContext } from 'react-responsive'
 import { render, screen } from "@testing-library/react";
-import '@testing-library/jest-dom';
+import { vi } from "vitest";
 import Footer from "../../shared/Footer";
 import {HashRouter} from "react-router";
 
 describe('footer tests', () => {
 
-    const OLD_ENV = process.env;
-
-    beforeEach(() => {
-        jest.resetModules();
-        process.env = { ...OLD_ENV };
-    });
-
     afterEach(() => {
-        process.env = OLD_ENV;
+        vi.unstubAllEnvs();
     });
 
     test('test rendering the footer component for non-mobile', () => {
-        process.env.REACT_APP_UPDATED_AT = "Wednesday, March 17, 2021";
+        vi.stubEnv("VITE_UPDATED_AT", "Wednesday, March 17, 2021");
 
         render(
             <ResponsiveContext.Provider value={{ deviceWidth: 1000 }}>
@@ -59,11 +52,11 @@ describe('footer tests', () => {
         const copyright = screen.getByTestId("footer-copyright-test");
         expect(copyright).toHaveTextContent('© 2026 / About / Terms / GitHub');
         const lastUpdated = screen.getByTestId("footer-last-updated-test");
-        expect(lastUpdated).toHaveTextContent('Last Updated: ' + process.env.REACT_APP_UPDATED_AT);
+        expect(lastUpdated).toHaveTextContent('Last Updated: ' + import.meta.env.VITE_UPDATED_AT);
     })
 
     test('test rendering the footer component for mobile', () => {
-        process.env.REACT_APP_UPDATED_AT = "Wednesday, March 17, 2021";
+        vi.stubEnv("VITE_UPDATED_AT", "Wednesday, March 17, 2021");
 
         render(
             <ResponsiveContext.Provider value={{ deviceWidth: 450 }}>
@@ -87,6 +80,6 @@ describe('footer tests', () => {
         const lastUpdated = screen.getByTestId("footer-last-updated-test");
         expect(lastUpdated).toHaveTextContent('Last Updated');
         const lastUpdatedTimestamp = screen.getByTestId("footer-last-updated-timestamp-test");
-        expect(lastUpdatedTimestamp).toHaveTextContent(process.env.REACT_APP_UPDATED_AT);
+        expect(lastUpdatedTimestamp).toHaveTextContent(import.meta.env.VITE_UPDATED_AT);
     });
 });

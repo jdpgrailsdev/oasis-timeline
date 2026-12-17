@@ -18,7 +18,7 @@
  */
 import * as React from "react";
 
-import TimelineData from '../data/timelineDataLoader.js';
+import TimelineData from '../data/timelineDataLoader';
 
 export default class Modal extends React.Component<any, any> {
 

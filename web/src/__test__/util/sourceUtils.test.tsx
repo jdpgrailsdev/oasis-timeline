@@ -17,7 +17,7 @@
  * under the License.
  */
 import React from "react";
-import SourceUtils from '../../util/sourceUtils.js';
+import SourceUtils from '../../util/sourceUtils';
 import { render, screen } from "@testing-library/react";
 import '@testing-library/jest-dom';
 

@@ -18,25 +18,18 @@
  */
 import * as React from "react";
 import { render, screen } from "@testing-library/react";
-import '@testing-library/jest-dom';
+import { vi } from "vitest";
 import App from "../App";
 import {Context as ResponsiveContext} from "react-responsive";
 
 describe('app component page tests', () => {
 
-    const OLD_ENV = process.env;
-
-    beforeEach(() => {
-        jest.resetModules();
-        process.env = { ...OLD_ENV };
-    });
-
     afterEach(() => {
-        process.env = OLD_ENV;
+        vi.unstubAllEnvs();
     });
 
     test('test rendering the application for non-mobile', () => {
-        process.env.REACT_APP_UPDATED_AT = "Wednesday, March 17, 2021";
+        vi.stubEnv("VITE_UPDATED_AT", "Wednesday, March 17, 2021");
 
         render(
             <ResponsiveContext.Provider value={{ deviceWidth: 1000 }}>
@@ -62,7 +55,7 @@ describe('app component page tests', () => {
     });
 
     test('test rendering the application for mobile', () => {
-        process.env.REACT_APP_UPDATED_AT = "Wednesday, March 17, 2021";
+        vi.stubEnv("VITE_UPDATED_AT", "Wednesday, March 17, 2021");
 
         render(
             <ResponsiveContext.Provider value={{ deviceWidth: 500 }}>

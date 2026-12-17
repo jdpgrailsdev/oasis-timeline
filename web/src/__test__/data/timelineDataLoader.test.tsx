@@ -17,7 +17,7 @@
  * under the License.
  */
 import React from "react";
-import TimelineData from '../../data/timelineDataLoader.js';
+import TimelineData from '../../data/timelineDataLoader';
 import additionalTimelineData from '../../data/additionalContextData.json'
 import timelineData from '../../data/timelineData.json';
 import { render, screen } from "@testing-library/react";

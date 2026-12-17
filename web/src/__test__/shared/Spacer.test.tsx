@@ -33,7 +33,14 @@ describe('spacer tests', () => {
         expect(wrapper).toBeDefined();
         if (typeof wrapper !== 'undefined') {
             const spacer = wrapper.querySelector('div');
-            expect(spacer).toHaveAttribute('style', 'border-bottom: 3px solid black; display: block; margin: 0px auto 10px auto; width: 65%;');
+            if (spacer !== null) {
+                expect(spacer.style.borderBottom).toBe('3px solid black');
+                expect(spacer.style.display).toBe('block');
+                expect(spacer.style.margin).toBe('0px auto 10px');
+                expect(spacer.style.width).toBe('65%');
+            } else {
+                fail('Spacer DIV object is undefined.');
+            }
         } else {
             fail('Wrapper object is undefined.');
         }

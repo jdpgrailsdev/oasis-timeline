@@ -18,7 +18,7 @@
  */
 import * as React from "react";
 import MediaQuery from "react-responsive";
-import TimelineData from '../data/timelineDataLoader.js';
+import TimelineData from '../data/timelineDataLoader';
 
 export default class TimelineFilters extends React.Component<any, any> {
 
