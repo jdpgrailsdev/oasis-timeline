@@ -174,6 +174,14 @@ dependencies {
     implementation(libs.guava) {
       because("The Twitter SDK pulls in a Guava version affected by multiple vulnerabilities")
     }
+    implementation(libs.json) {
+      because(
+        "Jedis and the Twitter SDK pull in a JSON-java version with a resource-exhaustion vulnerability",
+      )
+    }
+    testImplementation(libs.handlebars) {
+      because("Spring Cloud Contract pulls in Handlebars with a path-traversal vulnerability")
+    }
   }
 
   listOf(libs.newrelic.agent).forEach { agentDep -> agent(agentDep) }

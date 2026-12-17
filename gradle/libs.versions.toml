@@ -7,10 +7,12 @@ commons-io = "2.22.0"
 freemarker = "2.3.35"
 google-java-format = "2.0.0"
 guava = "33.8.0-jre"
+handlebars = "4.6.1"
 jackson = "2.21.7"
 jedis = "7.5.2"
 jedis-mock = "1.1.21"
 jgit = "7.8.1.202611041320-r"
+json = "20261213"
 junit = "6.1.3"
 kotlin = "2.3.21"
 kotlin-logging = "8.0.4"
@@ -39,6 +41,7 @@ commons-io = { module = "commons-io:commons-io", version.ref = "commons-io" }
 freemarker = { module = "org.freemarker:freemarker", version.ref = "freemarker" }
 google-java-format = { module = "com.google.googlejavaformat:google-java-format", version.ref = "google-java-format"}
 guava = { module = "com.google.guava:guava", version.ref = "guava"}
+handlebars = { module = "com.github.jknack:handlebars", version.ref = "handlebars" }
 jackson-core = { module = "com.fasterxml.jackson.core:jackson-core", version.ref = "jackson" }
 jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson" }
 jackson-datatype-jsr310 = { module = "com.fasterxml.jackson.datatype:jackson-datatype-jsr310", version.ref = "jackson" }
@@ -46,6 +49,7 @@ java-faker = { module = "com.github.javafaker:javafaker", version = "1.0.2" }
 jedis = { module = "redis.clients:jedis", version.ref = "jedis" }
 jedis-mock = { module = "com.github.fppt:jedis-mock", version.ref = "jedis-mock" }
 jgit = { module = "org.eclipse.jgit:org.eclipse.jgit", version.ref = "jgit" }
+json = { module = "org.json:json", version.ref = "json" }
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 kotlin-logging = { module = "io.github.oshai:kotlin-logging-jvm", version.ref = "kotlin-logging" }
 lucene-core = { module = "org.apache.lucene:lucene-core", version.ref = "lucene" }
