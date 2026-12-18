@@ -12,6 +12,9 @@
 
 ### Deploy
 
+The published site must include Vite's generated `build/assets/` directory alongside
+`index.html`; the HTML references the hashed JavaScript bundles in that directory.
+
 ```sh
 > ./gradlew :oasis-timeline-web:clean :oasis-timeline-web:build :oasis-timeline-web:gitPublishPush
 ```

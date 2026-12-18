@@ -38,6 +38,9 @@ gitPublish {
             exclude("dist/*.tar")
             exclude("__test__/**")
         }
+        from(project.layout.buildDirectory.dir("assets")) {
+            into("assets")
+        }
         from(project.layout.buildDirectory.dir("favicons")) {
             into("favicons")
         }
