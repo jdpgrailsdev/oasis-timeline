@@ -76,7 +76,7 @@ redis = [ "jedis", "spring-data-redis" ]
 
 [plugins]
 ca-cutterslade-analyze = { id = "ca.cutterslade.analyze", version = "2.0.0" }
-docker-gradle = { id = "com.bmuschko.docker-remote-api", version = "9.4.0" }
+docker-gradle = { id = "com.bmuschko.docker-remote-api", version = "10.0.0" }
 git-publish = { id = "org.ajoberstar.git-publish", version = "6.0.0" }
 gradle-git-properties = { id = "com.gorylenko.gradle-git-properties", version = "4.0.2" }
 heroku-gradle = { id = "com.heroku.sdk.heroku-gradle", version = "3.0.0" }
