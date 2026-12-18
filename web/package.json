@@ -16,7 +16,7 @@
     "@types/react-transition-group": "^4.4.11",
     "d3": "^7.9.2",
     "d3-array": "^3.2.5",
-    "disqus-react": "^1.1.5",
+    "disqus-react": "^1.1.7",
     "dot-prop": "^10.2.0",
     "fstream": "^1.0.12",
     "gh-pages": "^6.2.0",
