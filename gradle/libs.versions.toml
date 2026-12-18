@@ -84,7 +84,7 @@ kover = { id = "org.jetbrains.kotlinx.kover", version = "0.9.11" }
 kotlin-gradle = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-plugin-spring = { id = "org.jetbrains.kotlin.plugin.spring", version.ref = "kotlin" }
 node-gradle = { id = "com.github.node-gradle.node", version = "7.1.0" }
-spotbugs-gradle = { id = "com.github.spotbugs", version = "6.5.13" }
+spotbugs-gradle = { id = "com.github.spotbugs", version = "6.5.15" }
 spotless = { id = "com.diffplug.spotless", version = "8.11.0" }
 spring-boot = { id = "org.springframework.boot", version = "4.2.1" }
 spring-dependency-management = { id = "io.spring.dependency-management", version = "1.1.7" }
