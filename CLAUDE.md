@@ -6,7 +6,7 @@ This is a Kotlin project using Gradle for the build system and JUnit 6 for testi
 
 ## Code Style Guidelines
 
-* **Java version:** Java 21+ compatibility is required.
+* **Java version:** Java 25+ compatibility is required.
 * **Indentation:** Use 2 spaces for indentation. Do not use tabs.
 * **Naming:** Follow standard Java/Kotlin naming conventions (camelCase for methods/variables, PascalCase for classes).
 * **Documentation:** All public methods and classes must have JavaDoc.
