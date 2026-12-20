@@ -21,7 +21,7 @@ jobs:
       matrix:
         # Override automatic language detection by changing the below list
         # Supported options are ['csharp', 'cpp', 'go', 'java', 'javascript', 'python']
-        language: ['java']
+        language: ['java', 'javascript']
         # Learn more...
         # https://docs.github.com/en/github/finding-security-vulnerabilities-and-errors-in-your-code/configuring-code-scanning#overriding-automatic-language-detection
 
@@ -45,6 +45,7 @@ jobs:
 
     # Setup Java version
     - name: Setup Java JDK
+      if: matrix.language == 'java'
       uses: actions/setup-java@v6.3.0
       with:
         java-version: 25
@@ -64,7 +65,8 @@ jobs:
     #    and modify them (or add more) to build your code if your project
     #    uses a compiled language
 
-    - run: |
+    - if: matrix.language == 'java'
+      run: |
        ./gradlew clean :oasis-timeline-autobot:build
 
     - name: Perform CodeQL Analysis
