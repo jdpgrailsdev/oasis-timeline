@@ -258,7 +258,7 @@ dependencies {
 
   listOf(
       libs.commons.io,
-      "com.github.tomakehurst:wiremock-jre8-standalone",
+      libs.wiremock.standalone,
       "org.apache.httpcomponents:httpclient",
       "org.apache.httpcomponents:httpcore",
       "org.springframework:spring-test",
