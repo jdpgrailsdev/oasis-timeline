@@ -258,7 +258,7 @@ dependencies {
 
   listOf(
       libs.commons.io,
-      "org.wiremock:wiremock-standalone:3.13.2",
+      libs.wiremock.standalone,
       "org.apache.httpcomponents:httpclient",
       "org.apache.httpcomponents:httpcore",
       "org.springframework:spring-test",

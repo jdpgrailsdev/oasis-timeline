@@ -33,6 +33,7 @@ spring-cloud-starter-contract-stub-runner = "5.0.3"
 spring-data-redis = "4.2.0"
 spring-security-test = "7.2.1"
 twitter-api-java-sdk = "2.0.3"
+wiremock-standalone = "3.13.2"
 
 [libraries]
 caffeine = { module = "com.github.ben-manes.caffeine:caffeine", version.ref = "caffeine" }
@@ -69,6 +70,7 @@ spring-cloud-starter-contract-stub-runner = { module = "org.springframework.clou
 spring-data-redis = { module = "org.springframework.data:spring-data-redis", version.ref = "spring-data-redis" }
 spring-security-test = { module = "org.springframework.security:spring-security-test", version.ref = "spring-security-test" }
 twitter-api-java-sdk = { module = "com.twitter:twitter-api-java-sdk", version.ref = "twitter-api-java-sdk" }
+wiremock-standalone = { module = "org.wiremock:wiremock-standalone", version.ref = "wiremock-standalone" }
 
 [bundles]
 lucene = ["lucene-core", "lucene-queryparser"]
