@@ -56,7 +56,7 @@ internal class Oauth2SchedulerTest {
     meterRegistry =
       mockk {
         every { counter(any<String>()) } returns mockk<Counter>(relaxed = true)
-        every { counter(any<String>(), any<List<Tag>>()) } returns mockk<Counter>(relaxed = true)
+        every { counter(any<String>(), any<Iterable<Tag>>()) } returns mockk<Counter>(relaxed = true)
         every { timer(any()) } returns timer
       }
     val tweetsApi: TweetsApi = mockk()
