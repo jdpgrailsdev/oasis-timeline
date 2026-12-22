@@ -33,7 +33,7 @@ spring-cloud-starter-contract-stub-runner = "5.0.3"
 spring-data-redis = "4.2.0"
 spring-security-test = "7.2.1"
 twitter-api-java-sdk = "2.0.3"
-wiremock-standalone = "3.13.2"
+wiremock-standalone = "3.13.3"
 
 [libraries]
 caffeine = { module = "com.github.ben-manes.caffeine:caffeine", version.ref = "caffeine" }
