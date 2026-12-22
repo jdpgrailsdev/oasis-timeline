@@ -90,4 +90,4 @@ spotbugs-gradle = { id = "com.github.spotbugs", version = "6.5.15" }
 spotless = { id = "com.diffplug.spotless", version = "8.12.0" }
 spring-boot = { id = "org.springframework.boot", version = "4.2.1" }
 spring-dependency-management = { id = "io.spring.dependency-management", version = "1.1.7" }
-versions-gradle = { id = "com.github.ben-manes.versions", version = "0.51.0" }
+versions-gradle = { id = "com.github.ben-manes.versions", version = "0.67.0" }
