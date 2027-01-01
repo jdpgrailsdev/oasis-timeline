@@ -35,7 +35,7 @@
     "react-select": "^5.10.2",
     "react-transition-group": "^4.4.5",
     "sass": "^2.3.0",
-    "serialize-javascript": "^7.1.6",
+    "serialize-javascript": "^7.1.7",
     "typescript": "^7.1.2",
     "yargs-parser": "^22.0.1"
   },
